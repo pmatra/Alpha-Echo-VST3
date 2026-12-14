@@ -1,0 +1,15 @@
+Alpha Echo for Ableton Live on Windows 11 x64
+
+1. Close Live. Extract this ZIP in File Explorer.
+2. Copy the entire Alpha Echo.vst3 folder into
+   C:\Program Files\Common Files\VST3\
+   Accept the Windows administrator prompt if required.
+3. Open Live. Press Ctrl+, and select Plug-Ins. Enable Use VST3 Plug-In
+   System Folders and click Rescan. If it was already on and the effect
+   is missing, hold Alt while clicking Rescan for a full scan.
+4. Search for Alpha Echo under Plug-Ins. Drag it onto an audio track.
+   Try the Glass quarter factory preset and change Live's tempo.
+   On a return track set Mix to 100% and turn up the track's send.
+
+This unsigned Windows build uses JUCE 7.0.12 and MinGW-w64. It has not
+been tested in Live. To uninstall, close Live and remove the plugin folder.
