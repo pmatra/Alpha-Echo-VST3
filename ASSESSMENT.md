@@ -12,10 +12,11 @@ Pedalboard on Linux processed all four modes at 44.1, 48 and 96 kHz. Tests check
 
 Under Wine the unsigned Windows x64 module initialized, returned its audio and controller classes and unloaded. This check does not cover audio, GUI or scanning in Windows Live.
 
+## 1.0.1 verification
+
+Linux host tests passed, including the new output gain, recall, stereo limiting and timing tests. Linux and Windows (Wine) safety tests preserved existing presets after direct and extension collisions, checked rapid automation on a 440 Hz tone, and measured peaks of 0.944061 or less across all modes under 95% feedback and +12 dB gain. Wine also ran a Windows VST3 host at 48 kHz for 100 stereo blocks of 512 samples and verified limited output and a delayed return. No Windows 11 or Live session was available.
+
 ## Remaining findings
 
-- **Medium, preset overwrite.** Save as changes the extension after the file dialog checks for overwrite. Typing another extension may replace an existing .alphaecho file without a matching prompt. Enter the full .alphaecho filename and back up presets.
-- **Medium, audio headroom.** High feedback can build levels above 0 dBFS. There is no output limiter or separate clipping indicator. Lower the send or input level and monitor the return.
-- **Medium, automation.** Switching time or clock mode glides the read head. Large tempo jumps can produce audible pitch sweeps. Test tempo automation before printing a mix.
-- **Low, resource use.** Every instance allocates about 14.7 MiB for delay lines at 192 kHz. The DSP computes extra taps even when muted. No real-time performance benchmark was run.
+- **Low, resource use.** Every instance allocates about 14.7 MiB for delay lines at 192 kHz. Crossfades temporarily process both tap configurations. No real-time performance benchmark was run.
 - **Release checks outstanding.** On Windows 11 test Live scanning, editor controls, save/open including legacy presets, old project recall, tempo changes and offline bounce. No native macOS testing or full license audit was performed.

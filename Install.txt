@@ -13,3 +13,13 @@ Alpha Echo for Ableton Live on Windows 11 x64
 
 This unsigned Windows build uses JUCE 7.0.12 and MinGW-w64. It has not
 been tested in Live. To uninstall, close Live and remove the plugin folder.
+
+1.0.1 update and native verification
+Back up existing sets, presets and the previous plugin outside the scan path.
+Replace the complete bundle with Live closed. Avoid duplicate copies.
+In a new set, keep monitoring low, load the effect, and verify Output gain
+appears under Configure. Automate Time, Width and tempo on a quiet loop.
+Check the output with a sample peak meter directly after the effect.
+Test feedback at 95% with a short delay, then stop the input and check decay.
+Save a preset, try its name again and verify the original remains unchanged.
+Reopen the set, check the controls and render a short offline bounce.

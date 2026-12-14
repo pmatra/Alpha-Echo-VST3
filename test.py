@@ -5,7 +5,7 @@ from pedalboard import load_plugin
 p = load_plugin(sys.argv[1])
 for sr in (44100, 48000, 96000):
     x = np.zeros((2, sr * 2), np.float32)
-    x[:, 0] = 1
+    x[:, 0] = .5
     p.clock = "Free"
     p.mix = 100
     p.time = 250
@@ -46,3 +46,16 @@ for block in (1, 64, 511, 2048):
     y = p(x, 48000, buffer_size=block)
     assert np.isfinite(y).all()
     assert np.argmax(np.abs(y).flatten() > .001) == 240
+
+p.mix = 0
+p.output_gain = -6
+x = np.full((2, 4096), .25, np.float32)
+assert np.allclose(p(x, 48000), x * 10**(-6/20), atol=1e-5)
+saved = p.raw_state
+p.output_gain = 12
+x[0] = 4
+y = p(x, 48000)
+assert .944 < np.max(abs(y)) < .944062
+assert np.allclose(y[0], y[1]*16)
+p.raw_state = saved
+assert abs(p.output_gain + 6) < .01

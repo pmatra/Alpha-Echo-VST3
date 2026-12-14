@@ -1,8 +1,9 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "Echo.h"
+#include "Preset.h"
 namespace j=juce;
 using State=j::AudioProcessorValueTreeState;
-const char* names[]={"Mode","Clock","Division","Routing","Time","Feedback","Mix","Low cut","High cut","Drive","Wow","Flutter","Width"};
+const char* names[]={"Mode","Clock","Division","Routing","Time","Feedback","Mix","Low cut","High cut","Drive","Wow","Flutter","Width","Output gain"};
 const j::StringArray options[]={{"Classic tape","Clean digital","Dub space","Modern stereo"},{"Free","BPM sync"},{"1/16","1/8 triplet","1/8","1/8 dotted","1/4","1/4 dotted","1/2","1 bar (4/4)"},{"Normal","Ping-pong"}};
 State::ParameterLayout layout(){
     State::ParameterLayout l;
@@ -12,6 +13,7 @@ State::ParameterLayout layout(){
         else {
             j::NormalisableRange<float> r(0,100,1);
             if(k==Time) r={5,2000,1,.5f};
+            if(k==OutputGain) r={-36.f,12.f,.1f};
             if(k==Feedback) r.end=95;
             if(k==LowCut) r={20,1800,1,.5f};
             if(k==HighCut) r={2000,20000,1,.65f};
@@ -63,7 +65,14 @@ struct AlphaEcho : j::AudioProcessor {
     void changeProgramName(int,const j::String&) override {}
     void getStateInformation(j::MemoryBlock& b) override {copyXmlToBinary(*state.copyState().createXml(),b);}
     void setStateInformation(const void* data,int n) override {
-        if(auto xml=getXmlFromBinary(data,n)) if(xml->hasTagName("AlphaEcho") || xml->hasTagName("OrbitFour")) { xml->setTagName("AlphaEcho"); state.replaceState(j::ValueTree::fromXml(*xml)); }
+        if(auto xml=getXmlFromBinary(data,n)) if(xml->hasTagName("AlphaEcho") || xml->hasTagName("OrbitFour")) { xml->setTagName("AlphaEcho"); auto tree=j::ValueTree::fromXml(*xml);
+            if(!tree.getChildWithProperty("id", names[OutputGain]).isValid()){
+                j::ValueTree gain("PARAM");
+                gain.setProperty("id", names[OutputGain], nullptr);
+                gain.setProperty("value", 0.f, nullptr);
+                tree.appendChild(gain, nullptr);
+            }
+            state.replaceState(tree); }
     }
     bool hasEditor() const override {return true;}
     j::AudioProcessorEditor* createEditor() override;
@@ -72,15 +81,15 @@ struct AlphaEcho : j::AudioProcessor {
 struct Panel : j::AudioProcessorEditor, private j::Timer {
     AlphaEcho& fx;
     j::ComboBox boxes[4], presets;
-    j::Slider knobs[9];
+    j::Slider knobs[10];
     j::TextButton save{"Save as"}, open{"Open"};
     std::unique_ptr<State::ComboBoxAttachment> choices[4];
-    std::unique_ptr<State::SliderAttachment> sliders[9];
+    std::unique_ptr<State::SliderAttachment> sliders[10];
     std::unique_ptr<j::FileChooser> chooser;
     float levels[2]{};
     j::Colour mint{0xff78e3c4}, amber{0xffffaf72};
     explicit Panel(AlphaEcho& f):AudioProcessorEditor(f),fx(f){
-        setSize(760,454);
+        setSize(760,500);
         addAndMakeVisible(presets);
         presets.setBounds(313,20,208,30);
         presets.setTextWhenNothingSelected("Factory presets");
@@ -109,7 +118,7 @@ struct Panel : j::AudioProcessorEditor, private j::Timer {
             b.setColour(j::ComboBox::textColourId,k?j::Colours::white:mint);
             choices[k]=std::make_unique<State::ComboBoxAttachment>(fx.state,names[k],b);
         }
-        for(int i=0;i<9;++i){
+        for(int i=0;i<10;++i){
             auto& a=knobs[i]; int k=i+Time;
             addAndMakeVisible(a);
             a.setBounds(26+142*(i%5),174+138*(i/5),140,106);
@@ -119,28 +128,28 @@ struct Panel : j::AudioProcessorEditor, private j::Timer {
             a.setColour(j::Slider::thumbColourId,j::Colours::white);
             a.setColour(j::Slider::textBoxOutlineColourId,j::Colours::transparentBlack);
             sliders[i]=std::make_unique<State::SliderAttachment>(fx.state,names[k],a);
-            a.setTextValueSuffix(k==Time?" ms":k==LowCut||k==HighCut?" Hz":" %");
+            a.setTextValueSuffix(k==OutputGain?" dB":k==Time?" ms":k==LowCut||k==HighCut?" Hz":" %");
         }
         startTimerHz(30);
     }
     void fileDialog(bool writing){
         using F=j::FileBrowserComponent;
         chooser=std::make_unique<j::FileChooser>(writing?"Save preset":"Load preset",j::File{},writing?"*.alphaecho":"*.alphaecho;*.orbit",false);
-        chooser->launchAsync(F::canSelectFiles|(writing?F::saveMode|F::warnAboutOverwriting:F::openMode),
+        chooser->launchAsync(F::canSelectFiles|(writing?F::saveMode:F::openMode),
             [this,writing](const j::FileChooser& dialog){
                 auto file=dialog.getResult();
                 if(file==j::File{}) return;
                 j::MemoryBlock b;
                 if(writing){
                     fx.getStateInformation(b);
-                    if(file.withFileExtension("alphaecho").replaceWithData(b.getData(),b.getSize())) return;
+                    if(saveNewPreset(std::filesystem::u8path(file.getFullPathName().toRawUTF8()), b.getData(), b.getSize())) return;
                 } else if(file.getSize()<65536 && file.loadFileAsData(b)){
                     if(auto xml=j::AudioProcessor::getXmlFromBinary(b.getData(),int(b.getSize())))
                         if(xml->hasTagName("AlphaEcho") || xml->hasTagName("OrbitFour")){
                             fx.setStateInformation(b.getData(),int(b.getSize())); return;
                         }
                 }
-                j::AlertWindow::showMessageBoxAsync(j::MessageBoxIconType::WarningIcon,"Alpha Echo","Could not read or save preset.");
+                j::AlertWindow::showMessageBoxAsync(j::MessageBoxIconType::WarningIcon,"Alpha Echo",writing?"Choose a new filename in a writable folder. Existing presets cannot be replaced.":"Could not read preset.");
             });
     }
     void timerCallback() override {
@@ -148,7 +157,7 @@ struct Panel : j::AudioProcessorEditor, private j::Timer {
         knobs[0].setEnabled(boxes[Sync].getSelectedId()==1);
         boxes[Division].setEnabled(!knobs[0].isEnabled());
         knobs[8].setEnabled(boxes[Mode].getSelectedId()==4);
-        repaint(600,320,130,100);
+        repaint(315,437,130,42);
     }
     void paint(j::Graphics& g) override {
         g.fillAll(j::Colour(0xff111820));
@@ -158,16 +167,16 @@ struct Panel : j::AudioProcessorEditor, private j::Timer {
         g.setFont(j::Font(24,j::Font::bold));
         g.drawText("ALPHA ECHO",78,14,220,42,j::Justification::centredLeft);
         g.setColour(j::Colour(0xff1b2631));
-        g.fillRoundedRectangle(16,68,728,375,14);
+        g.fillRoundedRectangle(16,68,728,419,14);
         g.setFont(j::Font(14,j::Font::bold));
         g.setColour(j::Colour(0xffc5d1db));
         for(int k=0;k<4;++k) g.drawText(names[k],32+178*k,77,154,22,j::Justification::centredLeft);
-        for(int i=0;i<10;++i) g.drawText(i==9?"Output":names[i+Time],26+142*(i%5),154+138*(i/5),140,22,j::Justification::centred);
+        for(int i=0;i<10;++i) g.drawText(names[i+Time],26+142*(i%5),154+138*(i/5),140,22,j::Justification::centred);
         for(int c=0;c<2;++c){
             float db=j::Decibels::gainToDecibels(levels[c],-60.f);
             for(int i=0;i<20;++i){
                 g.setColour(db>-60+3*i?(i==19?amber:mint):j::Colour(0xff344453));
-                g.fillRect(612+i*5,348+c*18,4,12);
+                g.fillRect(330+i*5,440+c*18,4,12);
             }
         }
     }
