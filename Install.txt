@@ -7,14 +7,14 @@ needed. Keep Alpha Echo 1.0.1 installed for your existing projects. Studio
 has its own plug-in ID. The new build is unsigned.
 
 2   Install the docked controls
-Copy the Companion folder with BOTH Alpha Echo Link.amxd and AlphaEchoLink.js
+Copy the Companion folder with BOTH Alpha Echo Link 1.1.2.amxd and AlphaEchoLink112.js
 to your Live User Library. Keep them together. Start Live and check Settings >
 Plug-Ins > Use VST3 Plug-In System Folders. Rescan if needed.
 
 3   Connect
 In a blank set put Alpha Echo Studio on an audio track. Leave its device
-name unchanged. Drag Alpha Echo Link.amxd immediately to its right in
-the same chain. Look for "Linked / 14 controls". Click Link after moving
+name unchanged. Drag Alpha Echo Link 1.1.2.amxd immediately to its right in
+the same chain. Look for "Studio left / 14 linked". Click Link after moving
 devices. If controls are missing, expand Studio in Live, use Configure to
 expose all 14 plug-in parameters, exit Configure and press Link again.
 If the status stays at Waiting for Live, confirm that the JS file is in the
@@ -27,7 +27,7 @@ Free for manual Time and Modern stereo for Width. Link passes stereo audio
 straight through. Its meters show the signal at Link's input. Save and reopen
 a test set to check recall. Record automation on Studio's parameters. Moving
 a linked knob may override playing automation. Use Live's Re-enable Automation
-if needed. Use the floating editor for factory presets and file operations.
+if needed. Use Studio for .alphaecho presets and Link for JSON presets.
 The JUCE splash may briefly overlap the lower right on opening.
 
 5   Remove
@@ -56,3 +56,4 @@ beside build.py. Run python build.py from work with Python 3.12.
 The original CMake project is also included. See NOTICE.md and licenses.
 The plugin uses JUCE under GPLv3. Studio and Link are independent projects
 without Ableton endorsement.
+

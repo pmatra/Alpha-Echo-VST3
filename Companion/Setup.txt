@@ -1,0 +1,9 @@
+Keep Alpha Echo Link 1.1.2.amxd and AlphaEchoLink112.js together.
+On a copy of the set replace only the old Link device. Place Studio directly
+to the left of Link for post-effect metering. If Studio is on the right,
+Link controls it but meters the signal before Studio. Left has priority.
+Press Link. Look for Studio left / 14 linked or Studio right / 14 linked.
+If both Alpha Echo and Studio are active, both effects process the signal.
+Bypass the older effect if you want only Studio. Preserve existing automation.
+Use Link JSON presets here and .alphaecho files in the Studio editor.
+Tested with simulated Live API calls. Live session verification pending.
