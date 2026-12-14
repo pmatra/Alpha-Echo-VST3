@@ -1,8 +1,16 @@
-# Alpha Echo
+# Alpha Echo Studio 1.1.0
 
-See [Install.txt](Install.txt) for Windows 11 and Ableton Live. Close Live and move the previous build outside all plugin scan paths before installing this replacement. Back up saved sets and presets first.
+[Download the Windows x64 package](dist/Alpha-Echo-Studio-1.1.0-Windows.zip?raw=true) · [Setup guide](Install.txt) · [Max for Live companion](Companion/)
 
-For Linux x86-64 copy the complete Alpha Echo.vst3 directory to ~/.vst3/ and rescan in your DAW. Built on Debian 13. Older Linux distributions may need a local rebuild.
+![Alpha Echo Studio editor](Studio.png)
+
+Studio installs alongside Alpha Echo 1.0.1. In Live 12 Suite, place Alpha Echo Link immediately after Studio on the same chain. Keep the AMXD and JavaScript file together. The companion provides docked controls and passes stereo audio through.
+
+The Windows VST3 passed native host, timing, preset, automation and audio stress tests. Companion tests use a simulated Live API. In-Live scanning, linking, playback and set recall still need verification.
+
+From the repository root, run `node tests/companion.js` to check the mappings. With NumPy and Pedalboard installed, run `python tests/audio.py "path/to/inner/Alpha Echo Studio.vst3"` for the stress tests and demo render.
+
+Windows ZIP SHA-256 is `7d746a09fd8e9e7ca5bc10d3e36f2e9f5b8bdd91db5d7f8a083976a4e8935ac1`.
 
 Choose Mode to keep the current knobs, or load one of four factory presets to change all controls. Save as writes a .alphaecho preset and Open recalls it. DAW projects store parameters. Use 100% Mix on an effects send.
 
@@ -24,7 +32,7 @@ CMake downloads JUCE 7.0.12. Look under build/AlphaEcho_artefacts/Release/VST3. 
 
 For automated host checks install Python packages numpy and pedalboard and run
 
-    python test.py "/path/to/Alpha Echo.vst3"
+    python test.py "/path/to/Alpha Echo Studio.vst3"
 
 Compile timing.cpp as a standalone C++17 executable with assertions enabled to run the long-delay regression test. See [assessment](ASSESSMENT.md) for results and limitations and [licensing](NOTICE.md) for the distinction between the MIT project files and GPLv3 binaries.
 
@@ -36,4 +44,4 @@ The delay write path soft-limits above 0.8 amplitude and rejects non-finite inpu
 
 Save as always creates a new .alphaecho file. Use a unique name even if you type another extension. Older presets without Output gain load at unity.
 
-Compile safety.cpp with C++17 and assertions enabled to test automation, feedback, limiting and exclusive preset creation. For the Windows smoke test, compile winhost.cpp with the bundled VST3_SDK include path and NOMINMAX defined. Run beside the inner Alpha Echo.vst3 module. This is a minimal test host.
+Compile safety.cpp with C++17 and assertions enabled to test automation, feedback, limiting and exclusive preset creation. For the Windows smoke test, compile winhost.cpp with the bundled VST3_SDK include path and NOMINMAX defined. Run beside the inner Alpha Echo Studio.vst3 module. This is a minimal test host.

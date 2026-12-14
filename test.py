@@ -33,7 +33,7 @@ for sr in (44100, 48000, 96000):
     p.raw_state = state
     assert p.mix == 100
 
-assert p.name == 'Alpha Echo'
+assert p.name == 'Alpha Echo Studio'
 assert len(p.parameters) >= 13
 for block in (1, 64, 511, 2048):
     p.clock = 'Free'
@@ -59,3 +59,4 @@ assert .944 < np.max(abs(y)) < .944062
 assert np.allclose(y[0], y[1]*16)
 p.raw_state = saved
 assert abs(p.output_gain + 6) < .01
+

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <windows.h>
 #include <cstdio>
 #include <cmath>
@@ -6,7 +7,7 @@
 #include "pluginterfaces/base/ipluginbase.h"
 int main(){
  using namespace Steinberg;
- HMODULE m=LoadLibraryA("Alpha Echo.vst3");
+ HMODULE m=LoadLibraryA("Alpha Echo Studio.vst3");
  if(!m){printf("load error %lu\n",GetLastError());return 1;}
  auto start=(bool(*)())GetProcAddress(m,"InitDll");
  auto stop=(bool(*)())GetProcAddress(m,"ExitDll");
@@ -62,3 +63,5 @@ int main(){
  FreeLibrary(m);
  return n<1;
 }
+
+

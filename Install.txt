@@ -1,25 +1,58 @@
-Alpha Echo for Ableton Live on Windows 11 x64
+ALPHA ECHO STUDIO 1.1.0   /   WINDOWS 11 x64   /   LIVE 12 SUITE
 
-1. Close Live. Extract this ZIP in File Explorer.
-2. Copy the entire Alpha Echo.vst3 folder into
-   C:\Program Files\Common Files\VST3\
-   Accept the Windows administrator prompt if required.
-3. Open Live. Press Ctrl+, and select Plug-Ins. Enable Use VST3 Plug-In
-   System Folders and click Rescan. If it was already on and the effect
-   is missing, hold Alt while clicking Rescan for a full scan.
-4. Search for Alpha Echo under Plug-Ins. Drag it onto an audio track.
-   Try the Glass quarter factory preset and change Live's tempo.
-   On a return track set Mix to 100% and turn up the track's send.
+1   Install the effect
+Extract the ZIP. Close Live. Copy the complete Alpha Echo Studio.vst3 folder
+to C:\Program Files\Common Files\VST3\. Allow the Windows copy prompt if
+needed. Keep Alpha Echo 1.0.1 installed for your existing projects. Studio
+has its own plug-in ID. The new build is unsigned.
 
-This unsigned Windows build uses JUCE 7.0.12 and MinGW-w64. It has not
-been tested in Live. To uninstall, close Live and remove the plugin folder.
+2   Install the docked controls
+Copy the Companion folder with BOTH Alpha Echo Link.amxd and AlphaEchoLink.js
+to your Live User Library. Keep them together. Start Live and check Settings >
+Plug-Ins > Use VST3 Plug-In System Folders. Rescan if needed.
 
-1.0.1 update and native verification
-Back up existing sets, presets and the previous plugin outside the scan path.
-Replace the complete bundle with Live closed. Avoid duplicate copies.
-In a new set, keep monitoring low, load the effect, and verify Output gain
-appears under Configure. Automate Time, Width and tempo on a quiet loop.
-Check the output with a sample peak meter directly after the effect.
-Test feedback at 95% with a short delay, then stop the input and check decay.
-Save a preset, try its name again and verify the original remains unchanged.
-Reopen the set, check the controls and render a short offline bounce.
+3   Connect
+In a blank set put Alpha Echo Studio on an audio track. Leave its device
+name unchanged. Drag Alpha Echo Link.amxd immediately to its right in
+the same chain. Look for "Linked / 14 controls". Click Link after moving
+devices. If controls are missing, expand Studio in Live, use Configure to
+expose all 14 plug-in parameters, exit Configure and press Link again.
+If the status stays at Waiting for Live, confirm that the JS file is in the
+same folder, reopen the device and check the Max console.
+
+4   Listen
+Start with a quiet loop. Pick Glass quarter in the Studio editor. Change
+tempo, then adjust Mix on Link and check the Studio control follows. Use
+Free for manual Time and Modern stereo for Width. Link passes stereo audio
+straight through. Its meters show the signal at Link's input. Save and reopen
+a test set to check recall. Record automation on Studio's parameters. Moving
+a linked knob may override playing automation. Use Live's Re-enable Automation
+if needed. Use the floating editor for factory presets and file operations.
+The JUCE splash may briefly overlap the lower right on opening.
+
+5   Remove
+Remove Link from the chain and delete its folder if unwanted. Close Live
+before removing the Studio bundle. Sets that use Studio require it to remain
+installed. The original Alpha Echo installation is independent.
+
+VERIFICATION
+The Windows binary passed a native VST3 host smoke test, the Python suite
+and 20 overload/feedback tests at 44.1, 48, 88.2, 96 and 192 kHz. C++ tests
+passed for timing, automation, decay and preset overwrite protection.
+The limiter caps sample peaks at -0.5 dBFS. It is not a true-peak limiter.
+Link's container and wiring were checked and its JS was tested with a
+simulated Live API. Live scanning, the actual Max UI, control pairing,
+hardware playback and Live set recall still need an in-Live check.
+Studio-demo.wav plays dry, Classic tape, Clean digital, Dub space and
+Modern stereo in consecutive three-second sections.
+
+SOURCE
+Source.zip contains project files, the JUCE 7.0.12 archive and build scripts.
+Unpack into its own directory. In work, extract j.tgz and the Windows x64
+LLVM-MinGW 20240619 UCRT distribution from
+https://github.com/mstorsjo/llvm-mingw/releases/tag/20240619
+so the JUCE-7.0.12 and llvm-mingw-20240619-ucrt-x86_64 directories sit
+beside build.py. Run python build.py from work with Python 3.12.
+The original CMake project is also included. See NOTICE.md and licenses.
+The plugin uses JUCE under GPLv3. Studio and Link are independent projects
+without Ableton endorsement.

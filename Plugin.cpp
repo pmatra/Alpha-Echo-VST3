@@ -51,7 +51,7 @@ struct AlphaEcho : j::AudioProcessor {
             if(peak>peaks[c].load()) peaks[c].store(peak);
         }
     }
-    const j::String getName() const override {return "Alpha Echo";}
+    const j::String getName() const override {return "Alpha Echo Studio";}
     double getTailLengthSeconds() const override {
         double delay=values[Sync]->load()?8.:values[Time]->load()*.001;
         double gain=std::max(.001,values[Feedback]->load()*.01);
@@ -78,7 +78,36 @@ struct AlphaEcho : j::AudioProcessor {
     j::AudioProcessorEditor* createEditor() override;
 };
 
+struct StudioSkin final : j::LookAndFeel_V4 {
+    StudioSkin(){
+        auto paper=j::Colour(0xfff2f2ef), dark=j::Colour(0xff292b2d), edge=j::Colour(0xff595b5d);
+        setColour(j::ComboBox::backgroundColourId,dark);
+        setColour(j::ComboBox::outlineColourId,edge);
+        setColour(j::ComboBox::arrowColourId,paper);
+        setColour(j::TextButton::buttonColourId,j::Colour(0xff494b4d));
+        setColour(j::TextButton::textColourOffId,paper);
+        setColour(j::Slider::textBoxTextColourId,paper);
+        setColour(j::Slider::textBoxBackgroundColourId,dark);
+        setColour(j::PopupMenu::backgroundColourId,dark);
+        setColour(j::PopupMenu::highlightedBackgroundColourId,j::Colour(0xff785331));
+    }
+    void drawRotarySlider(j::Graphics& g,int x,int y,int w,int h,float t,float a,float b,j::Slider& s) override {
+        float cx=x+w*.5f,cy=y+h*.5f,r=.5f*std::min(w,h)-5,theta=a+t*(b-a);
+        auto accent=s.findColour(j::Slider::rotarySliderFillColourId).withMultipliedAlpha(s.isEnabled()?1.f:.28f);
+        auto ring=[&](float start,float end,j::Colour col){
+            j::Path path; path.addCentredArc(cx,cy,r,r,0,start,end,true);
+            g.setColour(col);g.strokePath(path,j::PathStrokeType(3.2f,j::PathStrokeType::curved,j::PathStrokeType::rounded));
+        };
+        ring(a,b,j::Colour(0xff222426));
+        if(t>0)ring(a,theta,accent);
+        g.setColour(j::Colour(0xff484a4c));g.fillEllipse(cx-r+4,cy-r+4,2*r-8,2*r-8);
+        g.setColour(s.isEnabled()?j::Colours::white:j::Colours::grey);
+        g.drawLine(cx+4*std::sin(theta),cy-4*std::cos(theta),cx+(r-5)*std::sin(theta),cy-(r-5)*std::cos(theta),2.f);
+    }
+};
 struct Panel : j::AudioProcessorEditor, private j::Timer {
+    StudioSkin skin;
+    float history[2][118]{}; int head=0,lastMode=-1,lastClock=-1;
     AlphaEcho& fx;
     j::ComboBox boxes[4], presets;
     j::Slider knobs[10];
@@ -87,11 +116,11 @@ struct Panel : j::AudioProcessorEditor, private j::Timer {
     std::unique_ptr<State::SliderAttachment> sliders[10];
     std::unique_ptr<j::FileChooser> chooser;
     float levels[2]{};
-    j::Colour mint{0xff78e3c4}, amber{0xffffaf72};
+    j::Colour mint{0xff83daca}, amber{0xffffa44d};
     explicit Panel(AlphaEcho& f):AudioProcessorEditor(f),fx(f){
-        setSize(760,500);
+        setLookAndFeel(&skin); setSize(920,268);
         addAndMakeVisible(presets);
-        presets.setBounds(313,20,208,30);
+        presets.setBounds(510,7,218,28);
         presets.setTextWhenNothingSelected("Factory presets");
         presets.addItemList({"01   Amber reel","02   Glass quarter","03   Kingston dusk","04   Wide field"},1);
         presets.onChange=[this]{
@@ -107,13 +136,13 @@ struct Panel : j::AudioProcessorEditor, private j::Timer {
         };
         for(auto* button:{&open,&save}){
             addAndMakeVisible(button);
-            button->setBounds(button==&open?531:633,20,94,30);
+            button->setBounds(button==&open?738:826,7,80,28);
             button->onClick=[this,button]{fileDialog(button==&save);};
         }
         for(int k=0;k<4;++k){
             auto& b=boxes[k];
             addAndMakeVisible(b);
-            b.setBounds(32+178*k,102,162,32);
+            b.setBounds(14+136*k,70,128,29);
             b.addItemList(options[k],1);
             b.setColour(j::ComboBox::textColourId,k?j::Colours::white:mint);
             choices[k]=std::make_unique<State::ComboBoxAttachment>(fx.state,names[k],b);
@@ -121,10 +150,10 @@ struct Panel : j::AudioProcessorEditor, private j::Timer {
         for(int i=0;i<10;++i){
             auto& a=knobs[i]; int k=i+Time;
             addAndMakeVisible(a);
-            a.setBounds(26+142*(i%5),174+138*(i/5),140,106);
+            a.setBounds(15+90*i,143,80,88);
             a.setSliderStyle(j::Slider::RotaryHorizontalVerticalDrag);
-            a.setTextBoxStyle(j::Slider::TextBoxBelow,false,104,22);
-            a.setColour(j::Slider::rotarySliderFillColourId,i<3?mint:amber);
+            a.setTextBoxStyle(j::Slider::TextBoxBelow,false,80,21);
+            a.setColour(j::Slider::rotarySliderFillColourId,i==3||i==4||i==8?mint:amber);
             a.setColour(j::Slider::thumbColourId,j::Colours::white);
             a.setColour(j::Slider::textBoxOutlineColourId,j::Colours::transparentBlack);
             sliders[i]=std::make_unique<State::SliderAttachment>(fx.state,names[k],a);
@@ -157,28 +186,48 @@ struct Panel : j::AudioProcessorEditor, private j::Timer {
         knobs[0].setEnabled(boxes[Sync].getSelectedId()==1);
         boxes[Division].setEnabled(!knobs[0].isEnabled());
         knobs[8].setEnabled(boxes[Mode].getSelectedId()==4);
-        repaint(315,437,130,42);
+        for(int c=0;c<2;++c) history[c][head]=levels[c];
+        head=(head+1)%118; repaint(566,50,340,55);
+        if(lastMode!=boxes[Mode].getSelectedId()||lastClock!=boxes[Sync].getSelectedId()){lastMode=boxes[Mode].getSelectedId(); lastClock=boxes[Sync].getSelectedId(); repaint();}
     }
+    ~Panel() override {stopTimer();setLookAndFeel(nullptr);}
     void paint(j::Graphics& g) override {
-        g.fillAll(j::Colour(0xff111820));
-        g.setColour(mint);
-        g.drawEllipse(32,19,32,32,2);
-        g.fillEllipse(54,18,9,9);
-        g.setFont(j::Font(24,j::Font::bold));
-        g.drawText("ALPHA ECHO",78,14,220,42,j::Justification::centredLeft);
-        g.setColour(j::Colour(0xff1b2631));
-        g.fillRoundedRectangle(16,68,728,419,14);
-        g.setFont(j::Font(14,j::Font::bold));
-        g.setColour(j::Colour(0xffc5d1db));
-        for(int k=0;k<4;++k) g.drawText(names[k],32+178*k,77,154,22,j::Justification::centredLeft);
-        for(int i=0;i<10;++i) g.drawText(names[i+Time],26+142*(i%5),154+138*(i/5),140,22,j::Justification::centred);
+        auto ink=j::Colour(0xff202224), light=j::Colour(0xffececea), soft=j::Colour(0xffc3c5c7);
+        g.fillAll(j::Colour(0xff383a3c));
+        g.setColour(ink);g.fillRect(0,0,920,42);
+        g.setColour(amber);
+        for(int i=0;i<4;++i)g.fillRect(16+i*5,10+i*3,3,22-i*6);
+        auto label=[&](j::String str,int x,int y,int w,int h,float size,j::Colour colour,bool centre=false){
+            g.setColour(colour);g.setFont(j::Font(size,j::Font::bold));
+            g.drawText(str,x,y,w,h,centre?j::Justification::centred:j::Justification::centredLeft);
+        };
+        label("Alpha Echo",46,0,125,42,20,light);
+        label("STUDIO",164,1,72,42,12,amber);
+        for(int k=0;k<4;++k)label(names[k],14+k*136,49,127,18,13,soft);
+        g.setColour(ink);g.fillRoundedRectangle(566,50,340,55,3.f);
         for(int c=0;c<2;++c){
-            float db=j::Decibels::gainToDecibels(levels[c],-60.f);
-            for(int i=0;i<20;++i){
-                g.setColour(db>-60+3*i?(i==19?amber:mint):j::Colour(0xff344453));
-                g.fillRect(330+i*5,440+c*18,4,12);
+            label(c?"R":"L",574,54+c*22,16,22,12,soft);
+            for(int i=0;i<118;++i){
+                float v=history[c][(head+i)%118];
+                int h=j::jlimit(1,17,int(17*j::jlimit(0.f,1.f,1+j::Decibels::gainToDecibels(v,-54.f)/54)));
+                g.setColour(h==1?j::Colour(0xff424447):c?mint:amber);
+                g.fillRect(592+i*2,65+c*22-h/2,1,h);
+            }
+            for(int i=0;i<15;++i){
+                g.setColour(levels[c]>j::Decibels::decibelsToGain(-45.f+3*i)?(i>12?amber:mint):j::Colour(0xff424447));
+                g.fillRect(837+i*4,59+c*22,3,12);
             }
         }
+        g.setColour(ink);g.fillRect(12,114,896,1);
+        for(int i=0;i<10;++i){
+            int x=10+90*i;
+            if(i==3||i==5||i==8){g.setColour(ink);g.fillRect(x,124,1,107);}
+            label(names[i+Time],x,122,90,20,14,knobs[i].isEnabled()?light:j::Colours::grey,true);
+        }
+        g.setColour(ink);g.fillRect(0,242,920,26);
+        label(boxes[Sync].getSelectedId()==2?"HOST SYNC":"FREE TIME",15,242,140,26,12,amber);
+        label(boxes[Mode].getSelectedId()==4?"Width offsets left and right delay times":"Width is available in Modern stereo",154,242,480,26,12,soft);
+        label("STEREO LINK   /   -0.5 dBFS",737,242,176,26,12,mint);
     }
 };
 j::AudioProcessorEditor* AlphaEcho::createEditor(){return new Panel(*this);}
