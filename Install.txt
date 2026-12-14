@@ -1,5 +1,9 @@
 ALPHA ECHO STUDIO 1.1.0   /   WINDOWS 11 x64   /   LIVE 12 SUITE
 
+Link 1.1.3 restores the full ranges for Time (5–2000 ms), Low Cut (20–1800 Hz)
+and High Cut (2000–20000 Hz). Studio 1.1.0 is unchanged. If Studio is already
+installed, replace only Link in a copy of your set.
+
 1   Install the effect
 Extract the ZIP. Close Live. Copy the complete Alpha Echo Studio.vst3 folder
 to C:\Program Files\Common Files\VST3\. Allow the Windows copy prompt if
@@ -7,18 +11,19 @@ needed. Keep Alpha Echo 1.0.1 installed for your existing projects. Studio
 has its own plug-in ID. The new build is unsigned.
 
 2   Install the docked controls
-Copy the Companion folder with BOTH Alpha Echo Link 1.1.2.amxd and AlphaEchoLink112.js
+Copy the Companion folder with BOTH Alpha Echo Link 1.1.3.amxd and AlphaEchoLink113.js
 to your Live User Library. Keep them together. Start Live and check Settings >
 Plug-Ins > Use VST3 Plug-In System Folders. Rescan if needed.
 
 3   Connect
 In a blank set put Alpha Echo Studio on an audio track. Leave its device
-name unchanged. Drag Alpha Echo Link 1.1.2.amxd immediately to its right in
+name unchanged. Drag Alpha Echo Link 1.1.3.amxd immediately to its right in
 the same chain. Look for "Studio left / 14 linked". Click Link after moving
 devices. If controls are missing, expand Studio in Live, use Configure to
 expose all 14 plug-in parameters, exit Configure and press Link again.
-If the status stays at Waiting for Live, confirm that the JS file is in the
-same folder, reopen the device and check the Max console.
+If Link says Waiting for Live, right-click the AMXD in Live's Browser and
+choose Show in Explorer. Copy AlphaEchoLink113.js beside that exact AMXD
+and reload the device. Live can import the AMXD without its script.
 
 4   Listen
 Start with a quiet loop. Pick Glass quarter in the Studio editor. Change
@@ -40,9 +45,9 @@ The Windows binary passed a native VST3 host smoke test, the Python suite
 and 20 overload/feedback tests at 44.1, 48, 88.2, 96 and 192 kHz. C++ tests
 passed for timing, automation, decay and preset overwrite protection.
 The limiter caps sample peaks at -0.5 dBFS. It is not a true-peak limiter.
-Link's container and wiring were checked and its JS was tested with a
-simulated Live API. Live scanning, the actual Max UI, control pairing,
-hardware playback and Live set recall still need an in-Live check.
+In Live 12 Suite on Windows, Link 1.1.3 displayed all 14 controls, linked
+to Studio, recalled Amber reel and reached all three corrected maximums.
+Audio playback and saved-set recall were not tested in that session.
 Studio-demo.wav plays dry, Classic tape, Clean digital, Dub space and
 Modern stereo in consecutive three-second sections.
 
@@ -56,4 +61,5 @@ beside build.py. Run python build.py from work with Python 3.12.
 The original CMake project is also included. See NOTICE.md and licenses.
 The plugin uses JUCE under GPLv3. Studio and Link are independent projects
 without Ableton endorsement.
+
 

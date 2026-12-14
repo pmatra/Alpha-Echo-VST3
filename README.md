@@ -1,4 +1,4 @@
-# Alpha Echo Studio 1.1.0
+# Alpha Echo Studio 1.1.0 and Alpha Echo Link 1.1.3
 
 Alpha Echo Studio is a stereo delay with four modes, tempo sync, ping-pong routing, tape modulation and a stereo-linked output limiter.
 
@@ -6,10 +6,20 @@ Alpha Echo Studio is a stereo delay with four modes, tempo sync, ping-pong routi
 
 | Download | What to use it for |
 | --- | --- |
-| [Windows x64 package with Studio 1.1.0 and Link 1.1.2](dist/Alpha-Echo-Studio-1.1.0-Link-1.1.2-Windows.zip?raw=true) | First installation. Includes the VST3, optional docked controls, source, setup guide and audio demo. |
-| [Alpha Echo Link 1.1.2 only](dist/Alpha-Echo-Link-1.1.2.zip?raw=true) | Upgrade the docked controls if Studio 1.1.0 is already installed. |
+| [Windows x64 package with Studio 1.1.0 and Link 1.1.3](dist/Alpha-Echo-Studio-1.1.0-Link-1.1.3-Windows.zip?raw=true) | First installation. Includes the VST3, optional docked controls, source, setup guide and audio demo. |
+| [Alpha Echo Link 1.1.3 only](dist/Alpha-Echo-Link-1.1.3.zip?raw=true) | Upgrade the docked controls if Studio 1.1.0 is already installed. |
 
 You only need one download. If you're upgrading Link, extract its folder, keep the two files together and replace the old Link device in a copy of your set. Leave Studio in place and follow steps 5 and 6.
+
+### What changed in Link 1.1.3
+
+The docked dials now cover the full Studio ranges. The Studio VST3 binary is unchanged.
+
+| Control | Previous maximum | Corrected range |
+| --- | ---: | ---: |
+| Time (Free mode) | 260 ms | 5–2,000 ms |
+| Low Cut | 275 Hz | 20–1,800 Hz |
+| High Cut | 2,255 Hz | 2,000–20,000 Hz |
 
 ## 1. System requirements
 
@@ -57,34 +67,34 @@ The editor provides all 14 parameters, factory presets and custom preset files. 
 
 ## 5. Install the optional Max for Live companion
 
-Open the **Companion** folder in the Windows package or the **Alpha Echo Link 1.1.2** folder in the standalone ZIP. Keep these two files together.
+Open the **Companion** folder in the Windows package or the **Alpha Echo Link 1.1.3** folder in the standalone ZIP. Keep these two files together.
 
 ```text
-Alpha Echo Link 1.1.2.amxd
-AlphaEchoLink112.js
+Alpha Echo Link 1.1.3.amxd
+AlphaEchoLink113.js
 ```
 
 1. In Live's Browser, find **User Library** under **Places**.
 2. Right-click it and choose **Show in Explorer** if available. Copy the folder containing both files into your User Library.
 3. Alternatively, click **Add Folder** under **Places** and select the extracted folder containing both files.
-4. Search for **Alpha Echo Link 1.1.2** in the Browser.
+4. Search for **Alpha Echo Link 1.1.3** in the Browser.
 
 The JavaScript file connects the docked controls to Studio. Keep it beside the AMXD file.
 
 ## 6. Dock the controls and connect Link
 
 1. Leave the Studio device named **Alpha Echo Studio**.
-2. Drag **Alpha Echo Link 1.1.2.amxd** immediately to the **right** of Studio in the same device chain.
+2. Drag **Alpha Echo Link 1.1.3.amxd** immediately to the **right** of Studio in the same device chain.
 3. Click **Link**. Check for **Studio left / 14 linked** in the status area.
 
 ```text
-Audio track     → Alpha Echo Studio → Alpha Echo Link 1.1.2 → Output
-MIDI instrument → Alpha Echo Studio → Alpha Echo Link 1.1.2 → Output
+Audio track     → Alpha Echo Studio → Alpha Echo Link 1.1.3 → Output
+MIDI instrument → Alpha Echo Studio → Alpha Echo Link 1.1.3 → Output
 ```
 
 Close the floating editor and double-click Studio's title bar to collapse it. Keep both devices enabled. Link passes stereo audio through and meters its input.
 
-Link 1.1.2 also checks the device on its right. **Studio right / 14 linked** means the controls are connected but the meters show the signal before Studio. If both neighbors are Studio, the left one takes priority.
+Link 1.1.3 also checks the device on its right. **Studio right / 14 linked** means the controls are connected but the meters show the signal before Studio. If both neighbors are Studio, the left one takes priority.
 
 **Avoid double processing.** The original Alpha Echo and Alpha Echo Studio are separate effects. If both are active in the chain, both process audio. Bypass the original if you want only Studio.
 
@@ -124,9 +134,9 @@ Create a return track, add Studio and optionally place Link immediately after it
 | --- | --- |
 | Studio is missing from the Browser | Verify the folder structure in step 2 and perform a full rescan. |
 | The VST3 panel looks empty or black | Click the wrench to open Studio's editor. Load Link separately for docked controls. |
-| Expected Alpha Echo Studio or Place Studio beside Link | Use Link 1.1.2, check the Studio name and place Studio immediately to the left of Link. |
+| Expected Alpha Echo Studio or Place Studio beside Link | Use Link 1.1.3, check the Studio name and place Studio immediately to the left of Link. |
 | Controls stay at zero | Click Link and check for 14 linked parameters. |
-| Waiting for Live | Check that AlphaEchoLink112.js is beside the AMXD file, then reload Link. |
+| Waiting for Live | Right-click the AMXD in Live’s Browser and choose **Show in Explorer**. Live may have imported only the device. Copy `AlphaEchoLink113.js` beside that exact AMXD, reload Link and click **Link**. |
 | Missing parameters | Follow step 7 to expose all 14 controls. |
 | Excessive or doubled echoes | Check for multiple active delay effects. |
 | Time is unavailable | Set Clock to Free. |
@@ -151,14 +161,14 @@ Keep the plug-in installed and the companion files together when reusing the rac
 
 ## Verification and checksums
 
-The Windows VST3 passed native host, timing, preset, automation and audio stress tests. Companion tests use a simulated Live API. In-Live scanning, linking, playback and set recall still need verification.
+The Windows VST3 passed native host, timing, preset, automation and audio stress tests. In Ableton Live 12 Suite on Windows, Link 1.1.3 displayed all 14 controls and reported **Studio left / 14 linked**. The three corrected dials reached their full maximums in Studio. The Amber reel preset restored the original values. This session did not test audio playback or saved-set recall.
 
 From the repository root, run `node tests/companion.js` to check the mappings. With NumPy and Pedalboard installed, run `python tests/audio.py "path/to/inner/Alpha Echo Studio.vst3"` for the stress tests and demo render.
 
 | ZIP | SHA-256 |
 | --- | --- |
-| Studio 1.1.0 with Link 1.1.2 | `986323943b73c70af2240c248027aef207199e51e0e99d2c578fe1580ee694da` |
-| Link 1.1.2 only | `346cb1d69dd75ecea60ae221e3d08814a5b5e2b6c9bc1c047b5da68ea56ac4d1` |
+| Studio 1.1.0 with Link 1.1.3 | `ba529ccf4847a5ab97e8bc3500d694b9789c3597726e8be85cf95d4c6ddabeac` |
+| Link 1.1.3 only | `732704e4a32f0b8a67abf2b25e53807b4f26cdac6be7af0c1e254ba2d6e64a13` |
 
 ## Studio editor and delay modes
 
@@ -195,4 +205,5 @@ The delay write path soft-limits above 0.8 amplitude and rejects non-finite inpu
 Save as always creates a new .alphaecho file. Use a unique name even if you type another extension. Older presets without Output gain load at unity.
 
 Compile safety.cpp with C++17 and assertions enabled to test automation, feedback, limiting and exclusive preset creation. For the Windows smoke test, compile winhost.cpp with the bundled VST3_SDK include path and NOMINMAX defined. Run beside the inner Alpha Echo Studio.vst3 module. This is a minimal test host.
+
 

@@ -1,9 +1,3 @@
-Keep Alpha Echo Link 1.1.2.amxd and AlphaEchoLink112.js together.
-On a copy of the set replace only the old Link device. Place Studio directly
-to the left of Link for post-effect metering. If Studio is on the right,
-Link controls it but meters the signal before Studio. Left has priority.
-Press Link. Look for Studio left / 14 linked or Studio right / 14 linked.
-If both Alpha Echo and Studio are active, both effects process the signal.
-Bypass the older effect if you want only Studio. Preserve existing automation.
-Use Link JSON presets here and .alphaecho files in the Studio editor.
-Tested with simulated Live API calls. Live session verification pending.
+Alpha Echo Link 1.1.3 for Alpha Echo Studio 1.1.0
+Place Alpha Echo Link 1.1.3.amxd and AlphaEchoLink113.js together in the same folder in the Live User Library. If Live imports the AMXD separately, use Show in Explorer on the browser entry and copy the JS beside that AMXD, then reload Link. Use one Link instance immediately after Studio. Press Link to see Studio left / 14 linked.
+This build fixes the docked ranges for Time (5-2000 ms), Low Cut (20-1800 Hz) and High Cut (2000-20000 Hz).
