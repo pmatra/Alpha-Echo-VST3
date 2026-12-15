@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alpha Echo Studio • Stereo Delay VST3</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b12;color:#faf9f4;font:16px Arial,sans-serif}
+main{min-height:100svh;display:flex;flex-direction:column;position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 62%,#16203a,transparent 66%)}
+header,footer{display:flex;justify-content:space-between;align-items:center;margin:0 5%;padding:24px 0;gap:14px}
+header{border-bottom:1px solid #ffffff24}
+b{letter-spacing:-.05em;font-size:20px}
+i,small,button,footer{font:12px monospace;letter-spacing:.09em;text-transform:uppercase}
+i,small{color:#71fbe1}
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+a:hover,button:hover{color:#72ffe6}
+button{background:none;border:1px solid #ffffff47;border-radius:30px;padding:13px 18px}
+section{text-align:center;margin:auto;padding:7vh 4vw 0}
+h1{font-size:clamp(48px,13vw,190px);letter-spacing:-.085em;line-height:1;margin:18px 0;font-weight:700}
+span{color:#77fce1}
+p{max-width:490px;margin:0 auto 26px;font-size:clamp(16px,1.5vw,21px);color:#c4cdde;line-height:1.5}
+nav{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.download{background:#78ffe2;color:#051919;border-radius:32px;font-weight:bold;padding:16px 24px}
+.download:hover{color:#051919;background:white}
+canvas{width:100%;height:32svh;min-height:150px;display:block;margin:auto 0;cursor:crosshair}
+footer{border-top:1px solid #ffffff24;color:#b9c3d4;flex-wrap:wrap}
+footer button{border:0;padding:6px 0}
+@media(max-width:600px){footer,small,button{font-size:10px}header{font-size:14px}canvas{height:27svh}section{padding-top:45px}b{font-size:17px}}
+</style>
+<main>
+<header><b><span>∿∿</span> Alpha Echo Audio</b><a href="https://github.com/pmatra/Alpha-Echo-VST3">GitHub ↗</a></header>
+<section>
+<small>Stereo delay &nbsp; / &nbsp; VST3 &nbsp; / &nbsp; Studio 1.1.0</small>
+<h1>Alpha <span>Echo</span></h1>
+<p>Send repeats across the stereo field. Lock them to the beat or let them drift with tape modulation.</p>
+<nav><a class="download" href="https://github.com/pmatra/Alpha-Echo-VST3/raw/refs/heads/main/dist/Alpha-Echo-Studio-1.1.0-Link-1.1.3-Windows.zip">↓ &nbsp; Download for Windows</a><button id="play">▶ &nbsp; Echo example</button></nav>
+</section>
+<canvas aria-hidden="true"></canvas>
+<footer><a href="https://github.com/pmatra/Alpha-Echo-VST3#readme">Setup guide ↗</a> Windows 11 x64 · Live 12 · Link 1.1.3 <button id="motion"></button></footer>
+</main>
+<script>
+const canvas=document.querySelector('canvas'),g=canvas.getContext('2d'),motion=document.querySelector('#motion'),play=document.querySelector('#play')
+let w,h,t=.25,last=0,running=!matchMedia('(prefers-reduced-motion: reduce)').matches,audio
+function resize(){
+ w=canvas.clientWidth;h=canvas.clientHeight
+ const d=Math.min(devicePixelRatio,2)
+ canvas.width=w*d;canvas.height=h*d;g.setTransform(d,0,0,d,0,0)
+ draw()
+}
+function draw(){
+ g.clearRect(0,0,w,h)
+ const mid=h/2, pos=1-Math.abs(t%2-1)
+ g.fillStyle='#8296c944'
+ for(let x=0;x<w;x+=20)for(let y=mid%20;y<h;y+=20)g.fillRect(x,y,1,1)
+ g.globalCompositeOperation='lighter'
+ for(let j=0;j<34;j++){
+ const f=j/33,phase=t-f*.24,center=1-Math.abs((phase+2)%2-1)
+ g.strokeStyle=j===0?'#baffef':j<17?'#27ebd342':'#9553ff5a'
+ g.lineWidth=j===0?2:1
+ g.beginPath()
+ for(let x=0;x<=w;x+=2){
+ const u=x/w,d=u-center
+ const amp=.065+.29*Math.exp(-45*d*d)+.1*Math.exp(-90*(u-1+center)**2)
+ const y=mid+h*amp*Math.sin(29*u-10*t+f*4)*Math.cos(6*u+f*2+t)+h*.09*Math.sin(13*u+f*4+t)
+ g.lineTo(x,y)
+ }
+ g.stroke()
+ }
+ for(const x of [0,w]){
+ const power=Math.exp(-18*Math.abs(pos-x/w)),r=h*(.16+.55*power)
+ const glow=g.createRadialGradient(x,mid,0,x,mid,r)
+ glow.addColorStop(0,'#73ffdfaa');glow.addColorStop(1,'#448fff00')
+ g.fillStyle=glow;g.fillRect(x-r,0,2*r,h)
+ g.fillStyle='#92ffe9';g.fillRect(x?x-4:0,mid-r*.55,4,r*1.1)
+ }
+ g.globalCompositeOperation='source-over'
+}
+function frame(now){
+ if(running){t+=Math.min(50,now-last)/2200;draw()}
+ last=now;requestAnimationFrame(frame)
+}
+function label(){motion.textContent=running?'Ⅱ Pause waves':'▶ Start waves'}
+motion.onclick=()=>{running=!running;label()}
+canvas.onpointerdown=e=>{t=e.clientX/w;draw()}
+play.onclick=async()=>{
+ audio??=new AudioContext();await audio.resume()
+ const start=audio.currentTime
+ for(let i=0;i<8;i++){
+ const note=audio.createOscillator(),gain=audio.createGain(),pan=audio.createStereoPanner(),at=start+i*.32
+ note.frequency.value=440
+ pan.pan.value=i===0?0:i%2?-.87:.87
+ gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.19*.68**i,at+.008);gain.gain.exponentialRampToValueAtTime(.0001,at+.55)
+ note.connect(gain).connect(pan).connect(audio.destination);note.start(at);note.stop(at+.56)
+ }
+ play.disabled=true;play.textContent='♫ Stereo ping-pong'
+ setTimeout(()=>{play.disabled=false;play.textContent='▶ Echo example'},2800)
+}
+window.onresize=resize;resize();label();requestAnimationFrame(frame)
+</script>
+</html>
